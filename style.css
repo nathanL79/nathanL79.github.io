@@ -99,7 +99,7 @@ body.no-webgl .scene-fallback { display: block; }
 .journey {
   position: relative;
   z-index: 1;
-  height: 180vh;
+  height: 150vh;
 }
 
 .journey__sticky {

@@ -46,7 +46,7 @@ function init() {
 
   scene = new THREE.Scene();
   scene.background = BG.clone();
-  scene.fog = new THREE.Fog(FOG.clone(), 14, 55);
+  scene.fog = new THREE.Fog(FOG.clone(), 6, 26);
 
   camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 300);
   camera.position.set(0, 1.7, 14);
@@ -85,11 +85,11 @@ function addLights() {
   key.shadow.normalBias = 0.02;
   scene.add(key);
   scene.add(key.target);
-  key.target.position.set(0, 1, -18);
+  key.target.position.set(0, 1, -8);
 
   // THE king's light
   heroLight = new THREE.PointLight(0xffdfa8, 10, 0, 1.6);
-  heroLight.position.set(0, 3.4, -25);
+  heroLight.position.set(0, 3.4, -7);
   scene.add(heroLight);
 }
 
@@ -97,8 +97,8 @@ function addLights() {
 function buildHallway() {
   const W = 12;
   const H = 9;
-  const L = 84;      // long enough that the camera stays inside the whole way
-  const center = -17; // spans z = +25 .. -59
+  const L = 36;
+  const center = -5; // spans z = +13 .. -23
 
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.9, metalness: 0.03 });
   const ceilMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.9, metalness: 0.03 });
@@ -167,10 +167,10 @@ function buildArtworks() {
 
   // Swap these gradients for your real work images later (TextureLoader).
   const pieces = [
-    { c1: '#d8c78f', c2: '#a8842f', z: -3,  side: 1  },
-    { c1: '#b8b3aa', c2: '#6b6a66', z: -9,  side: -1 },
-    { c1: '#c9c2b4', c2: '#8a8375', z: -15, side: 1  },
-    { c1: '#e0d6c3', c2: '#c0a24a', z: -21, side: -1 },
+    { c1: '#d8c78f', c2: '#a8842f', z: 0,   side: 1  },
+    { c1: '#b8b3aa', c2: '#6b6a66', z: -4,  side: -1 },
+    { c1: '#c9c2b4', c2: '#8a8375', z: -8,  side: 1  },
+    { c1: '#e0d6c3', c2: '#c0a24a', z: -12, side: -1 },
   ];
 
   pieces.forEach((p) => {
@@ -192,7 +192,7 @@ function buildArtworks() {
 /* ------------------------------------------------------------------ */
 function buildBust() {
   bustPivot = new THREE.Group();
-  bustPivot.position.set(0, 1.15, -26);
+  bustPivot.position.set(0, 1.15, -8);
   scene.add(bustPivot);
 
   bust = new THREE.Group();
@@ -276,7 +276,7 @@ function buildHeroGlow() {
     depthWrite: false,
   });
   glowMesh = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), glowMat);
-  glowMesh.position.set(0, 3.2, -32);
+  glowMesh.position.set(0, 3.2, -13);
   scene.add(glowMesh);
 }
 
@@ -349,9 +349,10 @@ function animate() {
   glowMat.opacity = lerp(0.15, 1.0, approach);
   glowMesh.scale.setScalar(lerp(1.0, 1.6, approach));
 
-  // camera glides forward
-  const camZ = THREE.MathUtils.lerp(14, -18, smoothProgress);
-  const camY = THREE.MathUtils.lerp(1.7, 2.1, smoothProgress);
+  // camera glides forward — hero reaches the front early, then holds
+  const camT = smoothstep(0, 0.6, smoothProgress);
+  const camZ = THREE.MathUtils.lerp(5, -1, camT);
+  const camY = THREE.MathUtils.lerp(2.0, 2.6, camT);
 
   target.x += (mouse.x - target.x) * 0.06;
   target.y += (mouse.y - target.y) * 0.06;
@@ -359,7 +360,7 @@ function animate() {
   const py = -target.y * 0.8;
 
   camera.position.set(px, camY + py, camZ);
-  camera.lookAt(px * 0.35, 2.2 + py * 0.5, camZ - 7);
+  camera.lookAt(px * 0.35, 2.8 + py * 0.5, camZ - 7);
 
   if (bust) {
     bust.rotation.y = Math.sin(performance.now() * 0.00025) * 0.45;
