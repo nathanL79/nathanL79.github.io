@@ -1,38 +1,41 @@
 # Nathan the King
 
-The personal website of **Nathan — the King**. A minimal, elegant single-page site.
+A fancy, minimal 3D portfolio for **Nathan — the King**. Step into the hallway.
 
 ## Live
 
 🌐 **[nathanL79.github.io](https://nathanL79.github.io)**
 
-## Stack
+## What's inside
 
-Plain, dependency-free HTML + CSS + a few lines of vanilla JS. No build step — just static files served by GitHub Pages.
+- **3D architectural hallway** — a white-minimal "tunnel" built with [Three.js](https://threejs.org) that you travel through as you scroll (camera fly-through + mouse parallax).
+- **Low-poly 3D portrait bust** — a faceted, flat-shaded bust wearing a gold crown, waiting at the end of the hallway.
+- **Oversized Anton typography** on a white gallery aesthetic.
+
+No build step — plain HTML/CSS/JS + Three.js loaded from a CDN via an import map.
 
 ## Structure
 
 ```
-├── index.html      # page content & structure
-├── style.css       # all styling (design tokens at the top)
-├── script.js       # reveal-on-scroll + footer year
-├── favicon.svg     # crown favicon
+├── index.html   # content, import map, scene mount
+├── style.css    # all styling
+├── scene.js     # Three.js hallway + bust + scroll/camera logic
+├── favicon.svg  # crown favicon
 └── README.md
 ```
 
 ## Editing
 
-- **Your name / tagline / copy** — all in `index.html`.
-- **Colors & fonts** — the CSS variables at the top of `style.css`.
-- **Projects** — the three cards under the "Work" section in `index.html`.
-- **Social links** — the "Elsewhere" links in the contact section (currently GitHub + placeholders for X, Instagram, LinkedIn).
+- **Copy** — the text overlays and sections live in `index.html`.
+- **Colors & fonts** — CSS variables at the top of `style.css`; the 3D scene's colors are in `scene.js` (materials + `scene.background` / fog).
+- **The bust** — shape, scale, and materials are in `buildBust()` in `scene.js`.
+- **Projects** — the gallery cards under "The gallery" in `index.html`.
+- **Social links** — the contact section (GitHub + placeholders for X / Instagram / LinkedIn).
 
 ## Deploying
 
-This repo is a GitHub Pages site. Push to the `main` branch and the site publishes automatically at `https://nathanL79.github.io`.
+Push to `main`; GitHub Pages publishes automatically.
 
 ```bash
-git add -A
-git commit -m "Update site"
-git push
+git add -A && git commit -m "Update site" && git push
 ```
