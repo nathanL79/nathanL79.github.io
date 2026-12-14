@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { Reflector } from 'three/addons/objects/Reflector.js';
 
 /* =========================================================================
    Nathan the King — elegant bright hallway, radiant king
@@ -12,7 +11,6 @@ const canvas = document.getElementById('scene');
 
 let renderer, scene, camera;
 let bust, bustPivot;
-let reflector;
 let heroLight, glowMat, glowMesh, hemi;
 let raf = null;
 
@@ -118,28 +116,39 @@ function buildHallway() {
   right.position.set(W / 2, H / 2, center);
   scene.add(right);
 
-  // shiny mirrored floor
-  reflector = new Reflector(new THREE.PlaneGeometry(W, L), {
-    clipBias: 0.003,
-    textureWidth: Math.max(512, Math.floor(window.innerWidth / 2)),
-    textureHeight: Math.max(512, Math.floor(window.innerHeight / 2)),
-    color: 0xc3bbad,
-  });
-  reflector.rotation.x = -Math.PI / 2;
-  reflector.position.set(0, 0.004, center);
-  scene.add(reflector);
-
-  const shadowCatcher = new THREE.Mesh(
+  // carpet floor (matte, no reflection)
+  const carpetTex = makeCarpetTexture();
+  carpetTex.wrapS = carpetTex.wrapT = THREE.RepeatWrapping;
+  carpetTex.repeat.set(5, 9);
+  const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(W, L),
-    new THREE.ShadowMaterial({ opacity: 0.32 })
+    new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 1, metalness: 0 })
   );
-  shadowCatcher.rotation.x = -Math.PI / 2;
-  shadowCatcher.position.set(0, 0.012, center);
-  shadowCatcher.receiveShadow = true;
-  scene.add(shadowCatcher);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0.01, center);
+  floor.receiveShadow = true;
+  scene.add(floor);
 }
 
 /* ------------------------------------------------------------------ */
+function makeCarpetTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#b6a992';
+  ctx.fillRect(0, 0, 256, 256);
+  // fine fiber noise for a soft woven look
+  for (let i = 0; i < 6000; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+    ctx.fillRect(x, y, 1, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function makeGradientTexture(c1, c2) {
   const c = document.createElement('canvas');
   c.width = 512;
@@ -295,12 +304,6 @@ function onResize() {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  if (reflector) {
-    reflector.getRenderTarget().setSize(
-      Math.max(512, Math.floor(window.innerWidth / 2)),
-      Math.max(512, Math.floor(window.innerHeight / 2))
-    );
-  }
 }
 
 function onMouseMove(e) {
