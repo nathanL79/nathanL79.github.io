@@ -1,21 +1,38 @@
 import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 
 /* =========================================================================
-   Nathan the King — 3D hallway scene
-   A white-minimal "architectural tunnel" you travel through on scroll,
-   ending at a low-poly crowned portrait bust.
+   Nathan the King — elegant 3D hallway
+   A short, clean architectural corridor with a soft mirrored floor.
+   As you glide toward the crowned portrait bust, the light warms into a
+   golden halo behind it.
    ========================================================================= */
 
 const canvas = document.getElementById('scene');
 
 let renderer, scene, camera;
 let bust, bustPivot;
+let reflector;
+let haloLight, glowMat, hemi;
 let raf = null;
 
 const mouse = { x: 0, y: 0 };
 const target = { x: 0, y: 0 };
-let progress = 0;
 let smoothProgress = 0;
+
+// palette
+const BG_START = new THREE.Color(0xf5f2eb);
+const BG_END   = new THREE.Color(0xdfc895);
+const FOG_START = new THREE.Color(0xf5f2eb);
+const FOG_END   = new THREE.Color(0xddc38e);
+const HEMI_SKY  = new THREE.Color(0xffffff);
+const HEMI_GND  = new THREE.Color(0xe6dfd2);
+const HEMI_GND_WARM = new THREE.Color(0xe8c98a);
+
+function smoothstep(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
 
 /* ------------------------------------------------------------------ */
 function init() {
@@ -26,18 +43,19 @@ function init() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.05;
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf4f1ea);
-  scene.fog = new THREE.Fog(0xf4f1ea, 26, 120);
+  scene.background = BG_START.clone();
+  scene.fog = new THREE.Fog(FOG_START.clone(), 14, 58);
 
-  camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 400);
-  camera.position.set(0, 1.7, 22);
+  camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 300);
+  camera.position.set(0, 1.7, 16);
 
   addLights();
   buildHallway();
   buildBust();
+  buildHalo();
 
   window.addEventListener('resize', onResize);
   window.addEventListener('mousemove', onMouseMove);
@@ -48,118 +66,110 @@ function init() {
 
 /* ------------------------------------------------------------------ */
 function addLights() {
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xe4ddd1, 1.15);
+  hemi = new THREE.HemisphereLight(HEMI_SKY, HEMI_GND, 1.05);
   scene.add(hemi);
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.9);
-  key.position.set(8, 16, 8);
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  key.position.set(7, 14, 7);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   key.shadow.camera.near = 1;
-  key.shadow.camera.far = 90;
-  key.shadow.camera.left = -22;
-  key.shadow.camera.right = 22;
-  key.shadow.camera.top = 22;
-  key.shadow.camera.bottom = -22;
+  key.shadow.camera.far = 80;
+  key.shadow.camera.left = -16;
+  key.shadow.camera.right = 16;
+  key.shadow.camera.top = 16;
+  key.shadow.camera.bottom = -16;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
   scene.add(key);
   scene.add(key.target);
-  key.target.position.set(0, 1, -12);
-
-  const rim = new THREE.DirectionalLight(0xfff4dc, 0.7);
-  rim.position.set(-10, 6, -8);
-  scene.add(rim);
+  key.target.position.set(0, 1, -18);
 }
 
 /* ------------------------------------------------------------------ */
 function buildHallway() {
-  const group = new THREE.Group();
-  scene.add(group);
-
-  const W = 12;           // corridor width
-  const H = 9;            // corridor height
-  const length = 150;     // total corridor length
-  const ribEvery = 5.2;   // spacing between ribs
-  const ribs = Math.floor(length / ribEvery);
+  const W = 12;
+  const H = 9;
+  const L = 80;
+  const center = -35;
 
   const wallMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.92, metalness: 0.02 });
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.95, metalness: 0 });
-  const ribMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0.04 });
+  const ribMat  = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0.04 });
 
-  // continuous tube: floor, ceiling, side walls
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, length + 40), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, 0, -length / 2);
-  floor.receiveShadow = true;
-  group.add(floor);
-
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, length + 40), wallMat);
+  // ceiling
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, L), wallMat);
   ceil.rotation.x = Math.PI / 2;
-  ceil.position.set(0, H, -length / 2);
-  ceil.receiveShadow = true;
-  group.add(ceil);
+  ceil.position.set(0, H, center);
+  scene.add(ceil);
 
-  const sideGeo = new THREE.PlaneGeometry(length + 40, H);
+  // side walls
+  const sideGeo = new THREE.PlaneGeometry(L, H);
   const left = new THREE.Mesh(sideGeo, wallMat);
   left.rotation.y = Math.PI / 2;
-  left.position.set(-W / 2, H / 2, -length / 2);
-  left.receiveShadow = true;
-  group.add(left);
-
+  left.position.set(-W / 2, H / 2, center);
+  scene.add(left);
   const right = new THREE.Mesh(sideGeo, wallMat);
   right.rotation.y = -Math.PI / 2;
-  right.position.set(W / 2, H / 2, -length / 2);
-  right.receiveShadow = true;
-  group.add(right);
+  right.position.set(W / 2, H / 2, center);
+  scene.add(right);
 
-  // repeating architectural ribs (doorframes)
-  const jambGeo = new THREE.BoxGeometry(0.4, H, 0.42);
-  const beamGeo = new THREE.BoxGeometry(W, 0.4, 0.42);
-  const trimGeo = new THREE.BoxGeometry(W, 0.18, 0.44);
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0xd8c78f, roughness: 0.4, metalness: 0.55 });
+  // soft mirrored floor
+  reflector = new Reflector(new THREE.PlaneGeometry(W, L), {
+    clipBias: 0.003,
+    textureWidth: Math.max(512, Math.floor(window.innerWidth / 2)),
+    textureHeight: Math.max(512, Math.floor(window.innerHeight / 2)),
+    color: 0x9c9486,
+  });
+  reflector.rotation.x = -Math.PI / 2;
+  reflector.position.set(0, 0.004, center);
+  scene.add(reflector);
 
-  for (let i = 0; i <= ribs; i++) {
-    const z = -i * ribEvery;
-    const rib = new THREE.Group();
+  // shadow catcher (only the shadow, so it sits atop the reflection)
+  const shadowCatcher = new THREE.Mesh(
+    new THREE.PlaneGeometry(W, L),
+    new THREE.ShadowMaterial({ opacity: 0.28 })
+  );
+  shadowCatcher.rotation.x = -Math.PI / 2;
+  shadowCatcher.position.set(0, 0.012, center);
+  shadowCatcher.receiveShadow = true;
+  scene.add(shadowCatcher);
+
+  // a few clean arch frames
+  const jambGeo = new THREE.BoxGeometry(0.34, H, 0.4);
+  const beamGeo = new THREE.BoxGeometry(W, 0.34, 0.4);
+  const sillGeo = new THREE.BoxGeometry(W, 0.2, 0.4);
+
+  for (const z of [0, -6, -12, -18, -24]) {
+    const arch = new THREE.Group();
 
     const jl = new THREE.Mesh(jambGeo, ribMat);
-    jl.position.set(-W / 2 + 0.2, H / 2, 0);
+    jl.position.set(-W / 2 + 0.17, H / 2, 0);
     const jr = new THREE.Mesh(jambGeo, ribMat);
-    jr.position.set(W / 2 - 0.2, H / 2, 0);
+    jr.position.set(W / 2 - 0.17, H / 2, 0);
     const top = new THREE.Mesh(beamGeo, ribMat);
-    top.position.set(0, H - 0.2, 0);
-    const sill = new THREE.Mesh(beamGeo, ribMat);
-    sill.position.set(0, 0.2, 0);
+    top.position.set(0, H - 0.17, 0);
+    const sill = new THREE.Mesh(sillGeo, ribMat);
+    sill.position.set(0, 0.1, 0);
 
-    // a thin gold trim line under each lintel for a regal accent
-    const trim = new THREE.Mesh(trimGeo, trimMat);
-    trim.position.set(0, H - 0.42, 0);
-
-    rib.add(jl, jr, top, sill, trim);
-    rib.position.z = z;
-
-    rib.traverse((o) => {
-      if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
-    });
-    group.add(rib);
+    arch.add(jl, jr, top, sill);
+    arch.position.z = z;
+    scene.add(arch);
   }
 }
 
 /* ------------------------------------------------------------------ */
 function buildBust() {
   bustPivot = new THREE.Group();
-  bustPivot.position.set(0, 1.1, -20);
+  bustPivot.position.set(0, 1.15, -30);
   scene.add(bustPivot);
 
   bust = new THREE.Group();
   bustPivot.add(bust);
 
   const stone = new THREE.MeshStandardMaterial({ color: 0xe7dfd0, roughness: 0.72, metalness: 0.04, flatShading: true });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xc0a24a, roughness: 0.28, metalness: 0.75 });
-  const base = new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: 0.85, metalness: 0.03, flatShading: true });
+  const gold  = new THREE.MeshStandardMaterial({ color: 0xc0a24a, roughness: 0.28, metalness: 0.75 });
+  const base  = new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: 0.85, metalness: 0.03, flatShading: true });
 
-  // pedestal
   const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.18, 1.15, 10), base);
   pedestal.position.y = 0.57;
   pedestal.castShadow = true;
@@ -171,35 +181,29 @@ function buildBust() {
   plinth.receiveShadow = true;
   bustPivot.add(plinth);
 
-  // torso / shoulders
   const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.52, 1.5, 9), stone);
-  chest.position.y = 1.15 + 0.75;
+  chest.position.y = 1.9;
   chest.castShadow = true;
   chest.receiveShadow = true;
   bust.add(chest);
 
-  // neck
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.42, 8), stone);
-  neck.position.y = 1.15 + 1.5 + 0.21;
+  neck.position.y = 2.86;
   neck.castShadow = true;
   bust.add(neck);
 
-  // head (low-poly, slightly elongated)
   const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.58, 1), stone);
   head.scale.set(1, 1.18, 1);
-  head.position.y = 1.15 + 1.5 + 0.42 + 0.68;
+  head.position.y = 3.75;
   head.castShadow = true;
   head.receiveShadow = true;
   bust.add(head);
 
-  // gold crown
   const crown = new THREE.Group();
-  crown.position.y = 1.15 + 1.5 + 0.42 + 0.68 + 0.62;
-
+  crown.position.y = 4.37;
   const band = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.46, 0.22, 9), gold);
   band.castShadow = true;
   crown.add(band);
-
   const spikeGeo = new THREE.ConeGeometry(0.06, 0.26, 5);
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2;
@@ -208,13 +212,46 @@ function buildBust() {
     spike.castShadow = true;
     crown.add(spike);
   }
-  bust.add(crown);
-
-  // a small gold gem on the band front
   const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), gold);
-  gem.position.set(0, 0.0, 0.46);
+  gem.position.set(0, 0, 0.46);
   gem.scale.set(1, 1.4, 0.5);
   crown.add(gem);
+  bust.add(crown);
+}
+
+/* ------------------------------------------------------------------ */
+function makeGlowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, 'rgba(255, 234, 190, 1)');
+  g.addColorStop(0.35, 'rgba(238, 196, 116, 0.6)');
+  g.addColorStop(1, 'rgba(238, 196, 116, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function buildHalo() {
+  // warm light behind / above the bust
+  haloLight = new THREE.PointLight(0xffc76b, 0, 30, 1.8);
+  haloLight.position.set(0, 4.2, -34);
+  scene.add(haloLight);
+
+  // soft glow disc behind the bust
+  glowMat = new THREE.MeshBasicMaterial({
+    map: makeGlowTexture(),
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), glowMat);
+  glow.position.set(0, 3.2, -36);
+  scene.add(glow);
 }
 
 /* ------------------------------------------------------------------ */
@@ -232,6 +269,12 @@ function onResize() {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  if (reflector) {
+    reflector.getRenderTarget().setSize(
+      Math.max(512, Math.floor(window.innerWidth / 2)),
+      Math.max(512, Math.floor(window.innerHeight / 2))
+    );
+  }
 }
 
 function onMouseMove(e) {
@@ -257,10 +300,9 @@ function updateOverlays(p) {
     else if (p < a + win) o = (p - a) / win;
     else if (p < b - win) o = 1;
     else if (p < b) o = (b - p) / win;
-    else o = 0;
     o = Math.max(0, Math.min(1, o));
     el.style.opacity = o;
-    el.style.transform = `translateY(${(1 - o) * 28}px)`;
+    el.style.transform = `translateY(${(1 - o) * 26}px)`;
     el.style.pointerEvents = o > 0.6 ? 'auto' : 'none';
   });
 }
@@ -269,31 +311,39 @@ function updateOverlays(p) {
 function animate() {
   raf = requestAnimationFrame(animate);
 
-  progress = getProgress();
+  const progress = getProgress();
   smoothProgress += (progress - smoothProgress) * 0.08;
 
-  // camera travels forward through the hallway
-  const camZ = THREE.MathUtils.lerp(22, -14, smoothProgress);
-  const camY = THREE.MathUtils.lerp(1.7, 2.0, smoothProgress);
+  const warm = smoothstep(0.05, 1.0, smoothProgress);   // overall warmth
+  const halo = smoothstep(0.55, 1.0, smoothProgress);   // the golden reveal
 
-  // mouse parallax (eased)
+  // camera glides forward
+  const camZ = THREE.MathUtils.lerp(16, -20, smoothProgress);
+  const camY = THREE.MathUtils.lerp(1.7, 2.1, smoothProgress);
+
   target.x += (mouse.x - target.x) * 0.06;
   target.y += (mouse.y - target.y) * 0.06;
-
-  const px = target.x * 1.4;
-  const py = -target.y * 0.9;
+  const px = target.x * 1.2;
+  const py = -target.y * 0.8;
 
   camera.position.set(px, camY + py, camZ);
-  camera.lookAt(px * 0.4, 1.9 + py * 0.5, camZ - 8);
+  camera.lookAt(px * 0.35, 2.2 + py * 0.5, camZ - 7);
 
-  // the bust gently rotates and floats
+  // warm the shade as we approach
+  scene.background.copy(BG_START).lerp(BG_END, warm);
+  scene.fog.color.copy(FOG_START).lerp(FOG_END, warm);
+  hemi.color.copy(HEMI_SKY);
+  hemi.groundColor.copy(HEMI_GND).lerp(HEMI_GND_WARM, warm);
+
+  haloLight.intensity = halo * 6.5;
+  glowMat.opacity = halo * 0.85;
+
   if (bust) {
-    bust.rotation.y = Math.sin(performance.now() * 0.00025) * 0.5;
-    bustPivot.position.y = 1.1 + Math.sin(performance.now() * 0.0012) * 0.08;
+    bust.rotation.y = Math.sin(performance.now() * 0.00025) * 0.45;
+    bustPivot.position.y = 1.15 + Math.sin(performance.now() * 0.0012) * 0.07;
   }
 
   updateOverlays(progress);
-
   renderer.render(scene, camera);
 }
 
