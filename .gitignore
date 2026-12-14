@@ -1,0 +1,6 @@
+# Local tooling (not part of the site)
+.tooling/
+.gh-config/
+
+# OS
+.DS_Store
