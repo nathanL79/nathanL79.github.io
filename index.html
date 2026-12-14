@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nathan the King</title>
+  <meta name="description" content="The personal website of Nathan — the King. A quiet corner of the internet for work, thoughts, and everything in between." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Nathan the King" />
+  <meta property="og:description" content="The personal website of Nathan — the King." />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- subtle page glow -->
+  <div class="glow" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__brand" href="#top">
+      <svg class="crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 17.5h18" />
+        <path d="M3.6 17.5 2.2 8.4l4.6 3.1L12 4l5.2 7.5 4.6-3.1-1.4 9.1z" />
+      </svg>
+      <span>Nathan</span>
+    </a>
+    <nav class="nav__links">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero__inner reveal">
+        <svg class="hero__crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 17.5h18" />
+          <path d="M3.6 17.5 2.2 8.4l4.6 3.1L12 4l5.2 7.5 4.6-3.1-1.4 9.1z" />
+        </svg>
+        <p class="hero__eyebrow">Welcome to my corner of the internet</p>
+        <h1 class="hero__title">Nathan</h1>
+        <p class="hero__subtitle">the <em>King</em></p>
+        <p class="hero__tagline">
+          Maker of things, collector of ideas, and a firm believer
+          that a little elegance goes a long way.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--solid" href="#work">See my work</a>
+          <a class="btn btn--ghost" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <a class="hero__scroll" href="#about" aria-label="Scroll down">
+        <span></span>
+      </a>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+      <div class="section__inner">
+        <p class="section__label reveal">01 — About</p>
+        <h2 class="section__title reveal">Hello, I'm Nathan.</h2>
+        <div class="section__grid">
+          <p class="reveal">
+            This is my little realm on the web — a place to share the things
+            I build, the ideas I chase, and the lessons worth keeping.
+          </p>
+          <p class="reveal">
+            I care about craft, clarity, and doing a few things really well.
+            When I'm not making something new, I'm usually learning how to
+            make the next thing better.
+          </p>
+        </div>
+        <ul class="principles">
+          <li class="reveal">
+            <span class="principles__num">01</span>
+            <h3>Create</h3>
+            <p>Build things that are as thoughtful as they are useful.</p>
+          </li>
+          <li class="reveal">
+            <span class="principles__num">02</span>
+            <h3>Learn</h3>
+            <p>Stay curious, and never let comfort outrun ambition.</p>
+          </li>
+          <li class="reveal">
+            <span class="principles__num">03</span>
+            <h3>Share</h3>
+            <p>Leave things a little better than I found them.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- WORK -->
+    <section class="section section--tint" id="work">
+      <div class="section__inner">
+        <p class="section__label reveal">02 — Work</p>
+        <h2 class="section__title reveal">A few things I'm proud of.</h2>
+        <div class="cards">
+          <article class="card reveal">
+            <div class="card__thumb" aria-hidden="true">✦</div>
+            <h3 class="card__title">Project One</h3>
+            <p class="card__text">
+              A short description of something you built, and what made it matter.
+            </p>
+            <a class="card__link" href="#">View project →</a>
+          </article>
+          <article class="card reveal">
+            <div class="card__thumb" aria-hidden="true">✦</div>
+            <h3 class="card__title">Project Two</h3>
+            <p class="card__text">
+              Another thing worth showing off — what it was, and why you're proud of it.
+            </p>
+            <a class="card__link" href="#">View project →</a>
+          </article>
+          <article class="card reveal">
+            <div class="card__thumb" aria-hidden="true">✦</div>
+            <h3 class="card__title">Project Three</h3>
+            <p class="card__text">
+              A third highlight. Keep it honest, keep it brief, keep it elegant.
+            </p>
+            <a class="card__link" href="#">View project →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section" id="contact">
+      <div class="section__inner section__inner--center">
+        <p class="section__label reveal">03 — Contact</p>
+        <h2 class="section__title reveal">Let's talk.</h2>
+        <p class="reveal contact__intro">
+          Have an idea, a question, or just want to say hello?
+          My inbox is always open.
+        </p>
+        <div class="contact__links reveal">
+          <a class="btn btn--solid" href="mailto:hello@nathantheking.com">Email me</a>
+          <a class="btn btn--ghost" href="https://github.com/nathanL79" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <div class="socials reveal">
+          <a href="https://github.com/nathanL79" target="_blank" rel="noopener" title="GitHub">GitHub</a>
+          <span class="socials__dot" aria-hidden="true">·</span>
+          <a href="#" title="Add your link">X</a>
+          <span class="socials__dot" aria-hidden="true">·</span>
+          <a href="#" title="Add your link">Instagram</a>
+          <span class="socials__dot" aria-hidden="true">·</span>
+          <a href="#" title="Add your link">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>© <span id="year"></span> Nathan the King</span>
+      <span class="footer__note">Built with care, one line at a time.</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
