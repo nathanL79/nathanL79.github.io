@@ -45,7 +45,7 @@ body {
   display: none;
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 80% at 50% 0%, #f4f1ea 0%, #e6e0d3 60%, #d9d2c2 100%);
+  background: radial-gradient(120% 80% at 50% 0%, #17140f 0%, #0c0b09 60%, #080705 100%);
 }
 
 body.no-webgl #scene { display: none; }
@@ -128,7 +128,7 @@ body.no-webgl .scene-fallback { display: block; }
   font-size: 0.74rem;
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: #cfc8ba;
 }
 
 .panel__title {
@@ -138,8 +138,8 @@ body.no-webgl .scene-fallback { display: block; }
   line-height: 0.82;
   text-transform: uppercase;
   letter-spacing: 0.01em;
-  color: var(--ink);
-  text-shadow: 0 2px 60px rgba(255, 255, 255, 0.5);
+  color: #f5f1e8;
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.65);
 }
 
 .panel__sub {
@@ -148,12 +148,13 @@ body.no-webgl .scene-fallback { display: block; }
   font-size: clamp(2rem, 8vw, 5rem);
   line-height: 1;
   text-transform: uppercase;
-  color: var(--ink);
+  color: #f5f1e8;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55);
 }
 
 .panel__sub em {
   font-style: normal;
-  color: var(--gold);
+  color: #d9b45c;
 }
 
 .panel__tag {
@@ -161,7 +162,8 @@ body.no-webgl .scene-fallback { display: block; }
   max-width: 440px;
   font-size: 1.02rem;
   font-weight: 300;
-  color: var(--ink);
+  color: #d8d1c4;
+  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.6);
 }
 
 .panel__h2 {
@@ -171,8 +173,8 @@ body.no-webgl .scene-fallback { display: block; }
   line-height: 0.95;
   text-transform: uppercase;
   letter-spacing: 0.01em;
-  color: var(--ink);
-  text-shadow: 0 2px 50px rgba(255, 255, 255, 0.5);
+  color: #f5f1e8;
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.65);
 }
 
 .panel__h2--giant {
@@ -183,17 +185,17 @@ body.no-webgl .scene-fallback { display: block; }
   display: inline-block;
   margin-top: 30px;
   padding: 14px 34px;
-  border: 1px solid var(--ink);
+  border: 1px solid #f5f1e8;
   border-radius: 999px;
   font-size: 0.82rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: #f5f1e8;
   text-decoration: none;
   transition: background 0.25s ease, color 0.25s ease;
 }
 
-.panel__cta:hover { background: var(--ink); color: #fff; }
+.panel__cta:hover { background: #f5f1e8; color: #0c0b09; }
 
 /* ---------------- content ---------------- */
 .content {
