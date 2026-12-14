@@ -340,15 +340,14 @@ function animate() {
   const progress = getProgress();
   smoothProgress += (progress - smoothProgress) * 0.08;
 
-  // a gentle brighten as we glide toward the king
-  const approach = smoothProgress;
-  const near = smoothstep(0.45, 1.0, smoothProgress);
+  // ease-in-out so the whole brighten feels gradual from start to finish
+  const approach = smoothstep(0, 1, smoothProgress);
 
   renderer.toneMappingExposure = lerp(0.78, 1.4, approach);
   heroLight.intensity = lerp(10, 85, approach);
   hemi.intensity = lerp(0.68, 1.25, approach);
-  glowMat.opacity = lerp(0.18, 1.0, near);
-  glowMesh.scale.setScalar(lerp(1.0, 1.55, near));
+  glowMat.opacity = lerp(0.15, 1.0, approach);
+  glowMesh.scale.setScalar(lerp(1.0, 1.6, approach));
 
   // camera glides forward
   const camZ = THREE.MathUtils.lerp(14, -18, smoothProgress);
