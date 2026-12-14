@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 /* =========================================================================
-   Nathan the King — dark hallway, light from the hero
-   A short, smooth corridor (no pillars). The crowned bust at the end IS the
-   light source: the page starts dark and, as you glide closer, everything
-   brightens and turns shiny against the mirrored floor.
+   Nathan the King — elegant bright hallway, radiant king
+   A short, smooth white corridor (no pillars). It starts just a touch dim to
+   invite you in, then brightens into a warm glow as the king emerges at the
+   end — the crowned bust becomes the light source.
    ========================================================================= */
 
 const canvas = document.getElementById('scene');
@@ -13,18 +13,18 @@ const canvas = document.getElementById('scene');
 let renderer, scene, camera;
 let bust, bustPivot;
 let reflector;
-let heroLight, glowMat, hemi;
+let heroLight, glowMat, glowMesh, hemi;
 let raf = null;
 
 const mouse = { x: 0, y: 0 };
 const target = { x: 0, y: 0 };
 let smoothProgress = 0;
 
-// dark palette
-const BG = new THREE.Color(0x0c0b09);
-const FOG = new THREE.Color(0x0c0b09);
-const HEMI_SKY = new THREE.Color(0x1c1915);
-const HEMI_GND = new THREE.Color(0x0c0b09);
+// bright, warm palette
+const BG = new THREE.Color(0xf4f1ea);
+const FOG = new THREE.Color(0xf4f1ea);
+const HEMI_SKY = new THREE.Color(0xffffff);
+const HEMI_GND = new THREE.Color(0xe4ddd1);
 
 function lerp(a, b, t) { return a + (b - a) * t; }
 function clamp01(x) { return Math.min(1, Math.max(0, x)); }
@@ -42,11 +42,11 @@ function init() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.5;
+  renderer.toneMappingExposure = 0.78; // start just a touch dim
 
   scene = new THREE.Scene();
   scene.background = BG.clone();
-  scene.fog = new THREE.Fog(FOG.clone(), 8, 42);
+  scene.fog = new THREE.Fog(FOG.clone(), 14, 55);
 
   camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 300);
   camera.position.set(0, 1.7, 14);
@@ -66,30 +66,42 @@ function init() {
 
 /* ------------------------------------------------------------------ */
 function addLights() {
-  // dim ambient so the corridor reads as a dark silhouette
-  hemi = new THREE.HemisphereLight(HEMI_SKY, HEMI_GND, 0.3);
+  // bright, airy ambient (dimmed at the start, ramps up in animate)
+  hemi = new THREE.HemisphereLight(HEMI_SKY, HEMI_GND, 0.68);
   scene.add(hemi);
 
-  // THE hero light — the bust is the source
-  heroLight = new THREE.PointLight(0xffd9a0, 30, 0, 1.6);
+  // soft key for gentle form on the corridor
+  const key = new THREE.DirectionalLight(0xffffff, 0.4);
+  key.position.set(6, 12, 6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 80;
+  key.shadow.camera.left = -16;
+  key.shadow.camera.right = 16;
+  key.shadow.camera.top = 16;
+  key.shadow.camera.bottom = -16;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  scene.add(key);
+  scene.add(key.target);
+  key.target.position.set(0, 1, -18);
+
+  // THE king's light
+  heroLight = new THREE.PointLight(0xffdfa8, 10, 0, 1.6);
   heroLight.position.set(0, 3.4, -25);
   scene.add(heroLight);
-
-  // a faint rim from behind to separate the hero from the dark
-  const rim = new THREE.DirectionalLight(0x5a4a30, 0.5);
-  rim.position.set(-6, 5, -34);
-  scene.add(rim);
 }
 
 /* ------------------------------------------------------------------ */
 function buildHallway() {
   const W = 12;
   const H = 9;
-  const L = 60;
-  const center = -30;
+  const L = 84;      // long enough that the camera stays inside the whole way
+  const center = -17; // spans z = +25 .. -59
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x14120f, roughness: 0.6, metalness: 0.1 });
-  const ceilMat = new THREE.MeshStandardMaterial({ color: 0x100e0c, roughness: 0.7, metalness: 0.1 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.9, metalness: 0.03 });
+  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: 0.9, metalness: 0.03 });
 
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, L), ceilMat);
   ceil.rotation.x = Math.PI / 2;
@@ -111,7 +123,7 @@ function buildHallway() {
     clipBias: 0.003,
     textureWidth: Math.max(512, Math.floor(window.innerWidth / 2)),
     textureHeight: Math.max(512, Math.floor(window.innerHeight / 2)),
-    color: 0xbdb4a6,
+    color: 0xc3bbad,
   });
   reflector.rotation.x = -Math.PI / 2;
   reflector.position.set(0, 0.004, center);
@@ -119,7 +131,7 @@ function buildHallway() {
 
   const shadowCatcher = new THREE.Mesh(
     new THREE.PlaneGeometry(W, L),
-    new THREE.ShadowMaterial({ opacity: 0.4 })
+    new THREE.ShadowMaterial({ opacity: 0.32 })
   );
   shadowCatcher.rotation.x = -Math.PI / 2;
   shadowCatcher.position.set(0, 0.012, center);
@@ -140,7 +152,7 @@ function makeGradientTexture(c1, c2) {
   ctx.fillRect(0, 0, 512, 384);
   const v = ctx.createRadialGradient(256, 192, 90, 256, 192, 400);
   v.addColorStop(0, 'rgba(0,0,0,0)');
-  v.addColorStop(1, 'rgba(0,0,0,0.2)');
+  v.addColorStop(1, 'rgba(0,0,0,0.14)');
   ctx.fillStyle = v;
   ctx.fillRect(0, 0, 512, 384);
   const tex = new THREE.CanvasTexture(c);
@@ -151,7 +163,7 @@ function makeGradientTexture(c1, c2) {
 
 function buildArtworks() {
   const W = 12;
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x231f1a, roughness: 0.4, metalness: 0.25 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x211d18, roughness: 0.4, metalness: 0.2 });
 
   // Swap these gradients for your real work images later (TextureLoader).
   const pieces = [
@@ -164,14 +176,10 @@ function buildArtworks() {
   pieces.forEach((p) => {
     const group = new THREE.Group();
     const backing = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.7), frameMat);
-    const artMat = new THREE.MeshStandardMaterial({
-      map: makeGradientTexture(p.c1, p.c2),
-      roughness: 0.9,
-      metalness: 0,
-      emissive: new THREE.Color(p.c2),
-      emissiveIntensity: 0.18, // faintly lit so they read in the dark
-    });
-    const art = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.3), artMat);
+    const art = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.0, 2.3),
+      new THREE.MeshStandardMaterial({ map: makeGradientTexture(p.c1, p.c2), roughness: 0.9, metalness: 0 })
+    );
     art.position.z = 0.012;
     group.add(backing, art);
 
@@ -192,7 +200,7 @@ function buildBust() {
 
   const stone = new THREE.MeshStandardMaterial({ color: 0xe7dfd0, roughness: 0.72, metalness: 0.04, flatShading: true });
   const gold  = new THREE.MeshStandardMaterial({ color: 0xc0a24a, roughness: 0.28, metalness: 0.75 });
-  const base  = new THREE.MeshStandardMaterial({ color: 0x2a2620, roughness: 0.6, metalness: 0.1, flatShading: true });
+  const base  = new THREE.MeshStandardMaterial({ color: 0xf0ece4, roughness: 0.8, metalness: 0.03, flatShading: true });
 
   const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.18, 1.15, 10), base);
   pedestal.position.y = 0.57;
@@ -249,9 +257,9 @@ function makeGlowTexture() {
   c.width = c.height = 256;
   const ctx = c.getContext('2d');
   const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, 'rgba(255, 240, 205, 1)');
-  g.addColorStop(0.3, 'rgba(255, 210, 130, 0.7)');
-  g.addColorStop(1, 'rgba(255, 200, 110, 0)');
+  g.addColorStop(0, 'rgba(255, 244, 214, 1)');
+  g.addColorStop(0.3, 'rgba(255, 216, 140, 0.75)');
+  g.addColorStop(1, 'rgba(255, 205, 120, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 256, 256);
   const tex = new THREE.CanvasTexture(c);
@@ -263,13 +271,13 @@ function buildHeroGlow() {
   glowMat = new THREE.MeshBasicMaterial({
     map: makeGlowTexture(),
     transparent: true,
-    opacity: 0.35,
+    opacity: 0.28,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), glowMat);
-  glow.position.set(0, 3.2, -32);
-  scene.add(glow);
+  glowMesh = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), glowMat);
+  glowMesh.position.set(0, 3.2, -32);
+  scene.add(glowMesh);
 }
 
 /* ------------------------------------------------------------------ */
@@ -332,14 +340,15 @@ function animate() {
   const progress = getProgress();
   smoothProgress += (progress - smoothProgress) * 0.08;
 
-  // brighten as we glide closer to the hero
+  // a gentle brighten as we glide toward the king
   const approach = smoothProgress;
-  const near = smoothstep(0.4, 1.0, smoothProgress);
+  const near = smoothstep(0.45, 1.0, smoothProgress);
 
-  renderer.toneMappingExposure = lerp(0.5, 1.35, approach);
-  heroLight.intensity = lerp(30, 70, approach);
-  hemi.intensity = lerp(0.3, 0.6, approach);
-  glowMat.opacity = lerp(0.35, 1.0, near);
+  renderer.toneMappingExposure = lerp(0.78, 1.4, approach);
+  heroLight.intensity = lerp(10, 85, approach);
+  hemi.intensity = lerp(0.68, 1.25, approach);
+  glowMat.opacity = lerp(0.18, 1.0, near);
+  glowMesh.scale.setScalar(lerp(1.0, 1.55, near));
 
   // camera glides forward
   const camZ = THREE.MathUtils.lerp(14, -18, smoothProgress);
