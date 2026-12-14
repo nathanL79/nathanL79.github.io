@@ -54,6 +54,7 @@ function init() {
 
   addLights();
   buildHallway();
+  buildArtworks();
   buildBust();
   buildHalo();
 
@@ -155,6 +156,56 @@ function buildHallway() {
     arch.position.z = z;
     scene.add(arch);
   }
+}
+
+/* ------------------------------------------------------------------ */
+function makeGradientTexture(c1, c2) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 384;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 512, 384);
+  g.addColorStop(0, c1);
+  g.addColorStop(1, c2);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 384);
+  const v = ctx.createRadialGradient(256, 192, 90, 256, 192, 400);
+  v.addColorStop(0, 'rgba(0,0,0,0)');
+  v.addColorStop(1, 'rgba(0,0,0,0.16)');
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, 512, 384);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function buildArtworks() {
+  const W = 12;
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1f1c18, roughness: 0.45, metalness: 0.2 });
+
+  const pieces = [
+    { c1: '#d8c78f', c2: '#a8842f', z: -3,  side: 1  },
+    { c1: '#b8b3aa', c2: '#6b6a66', z: -9,  side: -1 },
+    { c1: '#c9c2b4', c2: '#8a8375', z: -15, side: 1  },
+    { c1: '#e0d6c3', c2: '#c0a24a', z: -21, side: -1 },
+  ];
+
+  pieces.forEach((p) => {
+    const group = new THREE.Group();
+    const backing = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.7), frameMat);
+    const art = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.0, 2.3),
+      new THREE.MeshStandardMaterial({ map: makeGradientTexture(p.c1, p.c2), roughness: 0.95, metalness: 0 })
+    );
+    art.position.z = 0.012;
+    group.add(backing, art);
+
+    // face the center of the corridor; side -1 = left wall, +1 = right wall
+    group.rotation.y = -p.side * Math.PI / 2;
+    group.position.set(p.side * (W / 2 - 0.03), 3.1, p.z);
+    scene.add(group);
+  });
 }
 
 /* ------------------------------------------------------------------ */
