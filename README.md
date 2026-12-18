@@ -17,10 +17,14 @@ No build step — plain HTML/CSS/JS + Three.js loaded from a CDN via an import m
 ## Structure
 
 ```
-├── index.html   # content, import map, scene mount
-├── style.css    # all styling
-├── scene.js     # Three.js hallway + bust + scroll/camera logic
-├── favicon.svg  # crown favicon
+├── index.html            # content, import map, scene mount
+├── style.css             # all styling
+├── scene.js              # Three.js hallway + bust + scroll/camera logic
+├── clash-tanks.html      # playable game (CLASH OF TANKS: ARMORED WARFARE)
+├── assets/
+│   ├── portrait.jpg      # Nathan's portrait (gallery + hallway frames)
+│   └── portrait-face.png # face cutout used on the 3D king bust
+├── favicon.svg           # crown favicon
 └── README.md
 ```
 

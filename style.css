@@ -312,6 +312,21 @@ body.no-webgl .scene-fallback { display: block; }
 .media-3 { background: linear-gradient(135deg, #c9c2b4, #8a8375); }
 .media-4 { background: linear-gradient(135deg, #e0d6c3, #c0a24a); }
 
+.game-thumb {
+  background: linear-gradient(135deg, #071019 0%, #16325c 45%, #3d7bff 78%, #ff3b55 100%);
+}
+
+.game-thumb span {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #eaf1ff;
+  padding: 0 18px;
+  text-align: center;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+}
+
 .card__media::after {
   content: "";
   position: absolute;

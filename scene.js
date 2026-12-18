@@ -181,21 +181,21 @@ function buildArtworks() {
   const W = 12;
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x211d18, roughness: 0.4, metalness: 0.2 });
 
-  // First piece is your real photo; the rest are gradient placeholders until you add more work.
+  // Every frame shows your portrait for now; swap in individual work images later.
+  const portrait = loadPhotoTexture('assets/portrait.jpg');
   const pieces = [
-    { image: 'assets/portrait.jpg', z: -4,  side: 1  },
-    { c1: '#b8b3aa', c2: '#6b6a66', z: -8,  side: -1 },
-    { c1: '#c9c2b4', c2: '#8a8375', z: -12, side: 1  },
-    { c1: '#e0d6c3', c2: '#c0a24a', z: -16, side: -1 },
+    { z: -4,  side: 1  },
+    { z: -8,  side: -1 },
+    { z: -12, side: 1  },
+    { z: -16, side: -1 },
   ];
 
   pieces.forEach((p) => {
     const group = new THREE.Group();
     const backing = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.7), frameMat);
-    const map = p.image ? loadPhotoTexture(p.image) : makeGradientTexture(p.c1, p.c2);
     const art = new THREE.Mesh(
       new THREE.PlaneGeometry(3.0, 2.3),
-      new THREE.MeshStandardMaterial({ map, roughness: 0.9, metalness: 0 })
+      new THREE.MeshStandardMaterial({ map: portrait, roughness: 0.9, metalness: 0 })
     );
     art.position.z = 0.012;
     group.add(backing, art);
@@ -247,6 +247,20 @@ function buildBust() {
   head.castShadow = true;
   head.receiveShadow = true;
   bust.add(head);
+
+  // your portrait superimposed onto the king's face
+  const face = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.0, 1.15),
+    new THREE.MeshStandardMaterial({
+      map: loadPhotoTexture('assets/portrait-face.png'),
+      transparent: true,
+      roughness: 0.85,
+      metalness: 0,
+      depthWrite: false,
+    })
+  );
+  face.position.set(0, 3.75, 0.6);
+  bust.add(face);
 
   const crown = new THREE.Group();
   crown.position.y = 4.37;
