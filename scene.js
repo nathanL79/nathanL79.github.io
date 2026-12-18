@@ -170,24 +170,32 @@ function makeGradientTexture(c1, c2) {
   return tex;
 }
 
+function loadPhotoTexture(url) {
+  const tex = new THREE.TextureLoader().load(url);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 function buildArtworks() {
   const W = 12;
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x211d18, roughness: 0.4, metalness: 0.2 });
 
-  // Swap these gradients for your real work images later (TextureLoader).
+  // First piece is your real photo; the rest are gradient placeholders until you add more work.
   const pieces = [
-    { c1: '#d8c78f', c2: '#a8842f', z: 0,   side: 1  },
-    { c1: '#b8b3aa', c2: '#6b6a66', z: -4,  side: -1 },
-    { c1: '#c9c2b4', c2: '#8a8375', z: -8,  side: 1  },
-    { c1: '#e0d6c3', c2: '#c0a24a', z: -12, side: -1 },
+    { image: 'assets/portrait.jpg', z: -4,  side: 1  },
+    { c1: '#b8b3aa', c2: '#6b6a66', z: -8,  side: -1 },
+    { c1: '#c9c2b4', c2: '#8a8375', z: -12, side: 1  },
+    { c1: '#e0d6c3', c2: '#c0a24a', z: -16, side: -1 },
   ];
 
   pieces.forEach((p) => {
     const group = new THREE.Group();
     const backing = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.7), frameMat);
+    const map = p.image ? loadPhotoTexture(p.image) : makeGradientTexture(p.c1, p.c2);
     const art = new THREE.Mesh(
       new THREE.PlaneGeometry(3.0, 2.3),
-      new THREE.MeshStandardMaterial({ map: makeGradientTexture(p.c1, p.c2), roughness: 0.9, metalness: 0 })
+      new THREE.MeshStandardMaterial({ map, roughness: 0.9, metalness: 0 })
     );
     art.position.z = 0.012;
     group.add(backing, art);

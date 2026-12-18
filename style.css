@@ -298,6 +298,15 @@ body.no-webgl .scene-fallback { display: block; }
   overflow: hidden;
 }
 
+.card__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .media-1 { background: linear-gradient(135deg, #d8c78f, #a8842f); }
 .media-2 { background: linear-gradient(135deg, #b8b3aa, #6b6a66); }
 .media-3 { background: linear-gradient(135deg, #c9c2b4, #8a8375); }
